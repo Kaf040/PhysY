@@ -122,6 +122,14 @@ public class GridScript : MonoBehaviour
             bigsV[i] = Instantiate(big);
             bigsVL[i] = PrepareAxis(bigsV[i]);
         }
+
+        bigsH = new GameObject[targetBars];
+        bigsHL = new LineRenderer[targetBars];
+        for (int i = 0; i < targetBars; i++)
+        {
+            bigsH[i] = Instantiate(big);
+            bigsHL[i] = PrepareAxis(bigsH[i]);
+        }
     }
 
     
@@ -144,33 +152,36 @@ public class GridScript : MonoBehaviour
         }
 
         int indOfCurrentStepV = IndexOfClosestInArray(step, mainCamera.orthographicSize * mainCamera.aspect * 2 / Mathf.Pow(loopSize, loop));
-        float somePos = 0;
+        int indOfCurrentStepH = indOfCurrentStepV;
+        float somePosV = 0;
+        float somePosH = 0;
         Debug.Log(indOfCurrentStepV);
 
         if(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect > 0)
         {
             // Camera on the right side of axis
-            while(somePos + (step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop)) < mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect)
+            while(somePosV + (step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop)) < mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect)
             {
-                somePos += step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
+                somePosV += step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
             }
+            
 
             for (int i = 0; i < bigsVL.Length; i++)
             {
-                SetVPosition(bigsVL[i], somePos + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetVPosition(bigsVL[i], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
             }
         }
         else if(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect < 0)
         {
             // Camera on the right side of axis
-            while(somePos - (step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop)) > mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect)
+            while(somePosV - (step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop)) > mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect)
             {
-                somePos -= step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
+                somePosV -= step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
             }
 
             for (int i = 0; i < bigsVL.Length; i++)
             {
-                SetVPosition(bigsVL[i], somePos - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetVPosition(bigsVL[i], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
             }
         }
         else
@@ -180,18 +191,64 @@ public class GridScript : MonoBehaviour
             {
                 if(step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1) > mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect)
                 {
-                    somePos = i;
+                    somePosV = i;
                     break;
                 }
                 SetVPosition(bigsVL[i], step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
             }
-            for (int i = 0; i < bigsVL.Length - somePos; i++)
+            for (int i = 0; i < bigsVL.Length - somePosV; i++)
             {
-                SetVPosition(bigsVL[i + (int)somePos], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetVPosition(bigsVL[i + (int)somePosV], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
             }
         }
 
-        //SetWidth(bigsHL, (float)bigsWidthP / (float)mainCamera.pixelHeight * mainCamera.orthographicSize);
+
+        if(mainCamera.transform.position.y - mainCamera.orthographicSize> 0)
+        {
+            // Camera above the axis
+            while(somePosH + (step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop)) < mainCamera.transform.position.y - mainCamera.orthographicSize)
+            {
+                somePosH += step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop);
+            }
+            
+
+            for (int i = 0; i < bigsHL.Length; i++)
+            {
+                SetHPosition(bigsHL[i], somePosH + step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
+        }
+        else if(mainCamera.transform.position.y + mainCamera.orthographicSize < 0)
+        {
+            // Camera below the axis
+            while(somePosH - (step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop)) > mainCamera.transform.position.y + mainCamera.orthographicSize)
+            {
+                somePosH -= step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop);
+            }
+
+            for (int i = 0; i < bigsHL.Length; i++)
+            {
+                SetHPosition(bigsHL[i], somePosH - step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
+        }
+        else
+        {
+            // Camera on the axis
+            for (int i = 0; i < bigsHL.Length; i++)
+            {
+                if(step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1) > mainCamera.transform.position.y + mainCamera.orthographicSize)
+                {
+                    somePosH = i;
+                    break;
+                }
+                SetHPosition(bigsHL[i], step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
+            for (int i = 0; i < bigsHL.Length - somePosH; i++)
+            {
+                SetHPosition(bigsHL[i + (int)somePosH], -1 * step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
+        }
+
+        SetWidth(bigsHL, (float)bigsWidthP / (float)mainCamera.pixelHeight * mainCamera.orthographicSize);
         SetWidth(bigsVL, (float)bigsWidthP / (float)mainCamera.pixelWidth * mainCamera.orthographicSize * mainCamera.aspect);
 
     }
