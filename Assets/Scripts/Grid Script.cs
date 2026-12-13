@@ -75,7 +75,7 @@ public class GridScript : MonoBehaviour
         float minDiv = float.PositiveInfinity;
         for (int i = 0; i < arr.Length; i++)
         {
-            if(Mathf.Abs(arr[i] - tgt) < minDiv)
+            if(arr[i] >= tgt)
             {
                 minInd = i;
                 minDiv = Mathf.Abs(arr[i] - tgt);
@@ -129,14 +129,15 @@ public class GridScript : MonoBehaviour
         SetWidth(axisVL, (float)axesWidthP / (float)mainCamera.pixelWidth * mainCamera.orthographicSize * mainCamera.aspect);
 
 
-        int loop = 1;
-        while(mainCamera.orthographicSize * mainCamera.aspect / (targetBars + 1) > Mathf.Pow(loopSize, loop))
+        int loop = 0;
+        while(mainCamera.orthographicSize * mainCamera.aspect * 2 / (targetBars + 1) / Mathf.Pow(loopSize, loop) >= 10)
         {
             loop++;
         }
 
-        int indOfCurrentStepV = IndexOfClosestInArray(step, mainCamera.orthographicSize * mainCamera.aspect / (targetBars + 1) / Mathf.Pow(loopSize, loop));
+        int indOfCurrentStepV = IndexOfClosestInArray(step, mainCamera.orthographicSize * mainCamera.aspect * 2 / (targetBars + 1) / Mathf.Pow(loopSize, loop));
         float somePos = 0;
+        Debug.Log(indOfCurrentStepV);
 
         if(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect > 0)
         {
