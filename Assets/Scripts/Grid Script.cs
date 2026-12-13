@@ -163,10 +163,32 @@ public class GridScript : MonoBehaviour
         else if(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect < 0)
         {
             // Camera on the right side of axis
+            while(somePos - (step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop)) > mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect)
+            {
+                somePos -= step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
+            }
+
+            for (int i = 0; i < bigsVL.Length; i++)
+            {
+                SetVPosition(bigsVL[i], somePos - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
         }
         else
         {
             // Camera on the axis
+            for (int i = 0; i < bigsVL.Length; i++)
+            {
+                if(step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1) > mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect)
+                {
+                    somePos = i;
+                    break;
+                }
+                SetVPosition(bigsVL[i], step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
+            for (int i = 0; i < bigsVL.Length - somePos; i++)
+            {
+                SetVPosition(bigsVL[i + (int)somePos], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+            }
         }
 
         //SetWidth(bigsHL, (float)bigsWidthP / (float)mainCamera.pixelHeight * mainCamera.orthographicSize);
