@@ -31,7 +31,7 @@ public class CameraScript : MonoBehaviour
         float currentZoom = selfCamera.orthographicSize;
         Vector2 scrollValue = scrollAction.ReadValue<Vector2>();
         currentZoom -= scrollValue[1] * scrollSpeed;
-        currentZoom = Math.Clamp(currentZoom, 0, float.PositiveInfinity);
+        currentZoom = Math.Clamp(currentZoom, 1, float.PositiveInfinity);
         selfCamera.orthographicSize = currentZoom;
 
         //Key movement
