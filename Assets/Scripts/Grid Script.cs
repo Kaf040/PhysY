@@ -32,7 +32,7 @@ public class GridScript : MonoBehaviour
         [SerializeField] int targetBars = 7;
         [Tooltip("How many horizontal bars on one side should be")]
 
-        [SerializeField] int[] step = {1, 2, 5};
+        [SerializeField] int[] step = {2, 5, 10};
         [Tooltip("Ask me in person how it works, because it is so bad i cant write about it")]
         [SerializeField] int loopSize = 10;
         [Tooltip("After what value steps repiat themself")]
@@ -71,17 +71,25 @@ public class GridScript : MonoBehaviour
 
     int IndexOfClosestInArray(int[] arr, float tgt)
     {
-        int minInd = 0;
-        float minDiv = float.PositiveInfinity;
+        // int minInd = 0;
+        // float minDiv = float.PositiveInfinity;
+        // for (int i = 0; i < arr.Length; i++)
+        // {
+        //     if(arr[i] >= tgt)
+        //     {
+        //         minInd = i;
+        //         minDiv = Mathf.Abs(arr[i] - tgt);
+        //     }
+        // }
+        // return minInd;
         for (int i = 0; i < arr.Length; i++)
         {
-            if(arr[i] >= tgt)
+            if(arr[i] * targetBars >= tgt)
             {
-                minInd = i;
-                minDiv = Mathf.Abs(arr[i] - tgt);
+                return i;
             }
         }
-        return minInd;
+        return 0;
     }
 
 
@@ -111,7 +119,7 @@ public class GridScript : MonoBehaviour
         bigsVL = new LineRenderer[targetBars];
         for (int i = 0; i < targetBars; i++)
         {
-            bigsV[i] = Instantiate(axis);
+            bigsV[i] = Instantiate(big);
             bigsVL[i] = PrepareAxis(bigsV[i]);
         }
     }
@@ -130,12 +138,12 @@ public class GridScript : MonoBehaviour
 
 
         int loop = 0;
-        while(mainCamera.orthographicSize * mainCamera.aspect * 2 / (targetBars + 1) / Mathf.Pow(loopSize, loop) >= 10)
+        while(mainCamera.orthographicSize * mainCamera.aspect * 2 / targetBars / Mathf.Pow(loopSize, loop) >= 10)
         {
             loop++;
         }
 
-        int indOfCurrentStepV = IndexOfClosestInArray(step, mainCamera.orthographicSize * mainCamera.aspect * 2 / (targetBars + 1) / Mathf.Pow(loopSize, loop));
+        int indOfCurrentStepV = IndexOfClosestInArray(step, mainCamera.orthographicSize * mainCamera.aspect * 2 / Mathf.Pow(loopSize, loop));
         float somePos = 0;
         Debug.Log(indOfCurrentStepV);
 

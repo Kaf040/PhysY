@@ -746,7 +746,7 @@ MonoBehaviour:
   bigsWidthP: 10
   smallsWidthP: 10
   targetBars: 7
-  step: 010000000200000005000000
+  step: 02000000050000000a000000
   loopSize: 10
   smallForEachStep: 050000000400000005000000
 --- !u!1 &1240952317
