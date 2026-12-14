@@ -48,9 +48,12 @@ MonoBehaviour:
   big: {fileID: 8978015534618704628, guid: 479cdf2113c3315f6933b52b415f9e7c, type: 3}
   small: {fileID: 8978015534618704628, guid: 6aa808a85e33bda3cb91158b84acd336, type: 3}
   axesWidthP: 10
-  bigsWidthP: 10
-  smallsWidthP: 10
+  bigsWidthP: 7
+  smallsWidthP: 4
+  axisDepth: 0
+  bigsDepth: 1
+  smallsDepth: 2
   targetBars: 7
   step: 02000000050000000a000000
   loopSize: 10
-  smallForEachStep: 050000000400000005000000
+  smallForEachStep: 040000000500000005000000

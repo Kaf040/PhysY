@@ -1,3 +1,4 @@
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -16,7 +17,9 @@ public class GridScript : MonoBehaviour
             LineRenderer[] bigsHL; // L is for Line Renderer
         [SerializeField] GameObject small;
             GameObject[] smallsV; // V in the smallsV stands for Vertical
+            LineRenderer[] smallsVL;
             GameObject[] smallsH; // H in the smallsH stands for Horisontal
+            LineRenderer[] smallsHL;
 
     [Header("Parameters for flats")]
         float axesWidthR = 0.01f;
@@ -28,6 +31,10 @@ public class GridScript : MonoBehaviour
         [Tooltip("Width of bigs in pixels")]
         [SerializeField] int smallsWidthP = 10;
         [Tooltip("Width of smalls in pixels")]
+
+        [SerializeField] float axisDepth = 0;
+        [SerializeField] float bigsDepth = 1;
+        [SerializeField] float smallsDepth = 2;
 
         [SerializeField] int targetBars = 7;
         [Tooltip("How many horizontal bars on one side should be")]
@@ -42,7 +49,7 @@ public class GridScript : MonoBehaviour
         Camera mainCamera;
 
 
-    LineRenderer PrepareAxis(GameObject inpAxis, int posCount = 2)
+    LineRenderer PrepareLine(GameObject inpAxis, int posCount = 2)
     {
         LineRenderer line = inpAxis.GetComponent<LineRenderer>();
         line.positionCount = posCount;
@@ -93,16 +100,16 @@ public class GridScript : MonoBehaviour
     }
 
 
-    void SetVPosition(LineRenderer line, float x)
+    void SetVPosition(LineRenderer line, float x, float z = 0)
     {
-        line.SetPosition(0, new Vector3(x, mainCamera.transform.position.y - mainCamera.orthographicSize, 0));
-        line.SetPosition(1, new Vector3(x, mainCamera.transform.position.y + mainCamera.orthographicSize, 0));
+        line.SetPosition(0, new Vector3(x, mainCamera.transform.position.y - mainCamera.orthographicSize, z));
+        line.SetPosition(1, new Vector3(x, mainCamera.transform.position.y + mainCamera.orthographicSize, z));
     }
 
-    void SetHPosition(LineRenderer line, float y)
+    void SetHPosition(LineRenderer line, float y, float z = 0)
     {
-        line.SetPosition(0, new Vector3(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect, y, 0));
-        line.SetPosition(1, new Vector3(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect, y, 0));
+        line.SetPosition(0, new Vector3(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect, y, z));
+        line.SetPosition(1, new Vector3(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect, y, z));
     }
 
 
@@ -112,15 +119,15 @@ public class GridScript : MonoBehaviour
 
         axisH = Instantiate(axis, Vector3.zero, Quaternion.Euler(0, 0, 0));
         axisV = Instantiate(axis, Vector3.zero, Quaternion.Euler(0, 0, 0));
-        axisHL = PrepareAxis(axisH);
-        axisVL = PrepareAxis(axisV);
+        axisHL = PrepareLine(axisH);
+        axisVL = PrepareLine(axisV);
 
         bigsV = new GameObject[targetBars];
         bigsVL = new LineRenderer[targetBars];
         for (int i = 0; i < targetBars; i++)
         {
             bigsV[i] = Instantiate(big);
-            bigsVL[i] = PrepareAxis(bigsV[i]);
+            bigsVL[i] = PrepareLine(bigsV[i]);
         }
 
         bigsH = new GameObject[targetBars];
@@ -128,18 +135,34 @@ public class GridScript : MonoBehaviour
         for (int i = 0; i < targetBars; i++)
         {
             bigsH[i] = Instantiate(big);
-            bigsHL[i] = PrepareAxis(bigsH[i]);
+            bigsHL[i] = PrepareLine(bigsH[i]);
+        }
+
+        smallsV = new GameObject[(targetBars + 1) * smallForEachStep.Max()];
+        smallsVL = new LineRenderer[(targetBars + 1) * smallForEachStep.Max()];
+        for (int i = 0; i < (targetBars + 1) * smallForEachStep.Max(); i++)
+        {
+            smallsV[i] = Instantiate(small);
+            smallsVL[i] = PrepareLine(smallsV[i]);
+        }
+
+        smallsH = new GameObject[(targetBars + 1) * smallForEachStep.Max()];
+        smallsHL = new LineRenderer[(targetBars + 1) * smallForEachStep.Max()];
+        for (int i = 0; i < (targetBars + 1) * smallForEachStep.Max(); i++)
+        {
+            smallsH[i] = Instantiate(small);
+            smallsHL[i] = PrepareLine(smallsH[i]);
         }
     }
 
     
     void Update()
     {
-        axisHL.SetPosition(0, new Vector3(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect, 0, 0));
-        axisHL.SetPosition(1, new Vector3(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect, 0, 0));
+        axisHL.SetPosition(0, new Vector3(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect, 0, axisDepth));
+        axisHL.SetPosition(1, new Vector3(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect, 0, axisDepth));
 
-        axisVL.SetPosition(0, new Vector3(0, mainCamera.transform.position.y - mainCamera.orthographicSize, 0));
-        axisVL.SetPosition(1, new Vector3(0, mainCamera.transform.position.y + mainCamera.orthographicSize, 0));
+        axisVL.SetPosition(0, new Vector3(0, mainCamera.transform.position.y - mainCamera.orthographicSize, axisDepth));
+        axisVL.SetPosition(1, new Vector3(0, mainCamera.transform.position.y + mainCamera.orthographicSize, axisDepth));
 
         SetWidth(axisHL, (float)axesWidthP / (float)mainCamera.pixelHeight * mainCamera.orthographicSize);
         SetWidth(axisVL, (float)axesWidthP / (float)mainCamera.pixelWidth * mainCamera.orthographicSize * mainCamera.aspect);
@@ -153,6 +176,8 @@ public class GridScript : MonoBehaviour
 
         int indOfCurrentStepV = IndexOfClosestInArray(step, mainCamera.orthographicSize * mainCamera.aspect * 2 / Mathf.Pow(loopSize, loop));
         int indOfCurrentStepH = indOfCurrentStepV;
+        float currentSmallStepV = step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) / (smallForEachStep[indOfCurrentStepV] + 1);
+        float currentSmallStepH = step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) / (smallForEachStep[indOfCurrentStepH] + 1);
         float somePosV = 0;
         float somePosH = 0;
         Debug.Log(indOfCurrentStepV);
@@ -165,10 +190,14 @@ public class GridScript : MonoBehaviour
                 somePosV += step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
             }
             
-
             for (int i = 0; i < bigsVL.Length; i++)
             {
-                SetVPosition(bigsVL[i], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetVPosition(bigsVL[i], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+                {
+                        SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i + currentSmallStepV * (j + 1), smallsDepth);
+                }
             }
         }
         else if(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect < 0)
@@ -181,7 +210,12 @@ public class GridScript : MonoBehaviour
 
             for (int i = 0; i < bigsVL.Length; i++)
             {
-                SetVPosition(bigsVL[i], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetVPosition(bigsVL[i], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+                {
+                        SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i - currentSmallStepV * (j + 1), smallsDepth);
+                }
             }
         }
         else
@@ -189,16 +223,36 @@ public class GridScript : MonoBehaviour
             // Camera on the axis
             for (int i = 0; i < bigsVL.Length; i++)
             {
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+                {
+                        SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i + currentSmallStepV * (j + 1), smallsDepth);
+                }
+
                 if(step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1) > mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect)
                 {
                     somePosV = i;
                     break;
                 }
-                SetVPosition(bigsVL[i], step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                
+                SetVPosition(bigsVL[i], step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
             }
+
             for (int i = 0; i < bigsVL.Length - somePosV; i++)
             {
-                SetVPosition(bigsVL[i + (int)somePosV], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetVPosition(bigsVL[i + (int)somePosV], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+                {
+                        SetVPosition(smallsVL[(i + (int)somePosV + 1) * smallForEachStep[indOfCurrentStepV] + j], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i - currentSmallStepV * (j + 1), smallsDepth);
+                }
+            }
+        }
+
+        if(smallForEachStep[indOfCurrentStepV] < smallForEachStep.Max())
+        {
+            for(int k = bigsVL.Length * smallForEachStep[indOfCurrentStepV]; k < smallsVL.Length; k++)
+            {
+                SetVPosition(smallsVL[k], 0, mainCamera.transform.position.z - 1);
             }
         }
 
@@ -214,7 +268,12 @@ public class GridScript : MonoBehaviour
 
             for (int i = 0; i < bigsHL.Length; i++)
             {
-                SetHPosition(bigsHL[i], somePosH + step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetHPosition(bigsHL[i], somePosH + step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepH]; j++)
+                {
+                        SetHPosition(smallsHL[i * smallForEachStep[indOfCurrentStepH] + j], somePosH + step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * i + currentSmallStepH * (j + 1), smallsDepth);
+                }
             }
         }
         else if(mainCamera.transform.position.y + mainCamera.orthographicSize < 0)
@@ -227,7 +286,12 @@ public class GridScript : MonoBehaviour
 
             for (int i = 0; i < bigsHL.Length; i++)
             {
-                SetHPosition(bigsHL[i], somePosH - step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetHPosition(bigsHL[i], somePosH - step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepH]; j++)
+                {
+                        SetHPosition(smallsHL[i * smallForEachStep[indOfCurrentStepH] + j], somePosH - step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * i - currentSmallStepH * (j + 1), smallsDepth);
+                }
             }
         }
         else
@@ -235,21 +299,42 @@ public class GridScript : MonoBehaviour
             // Camera on the axis
             for (int i = 0; i < bigsHL.Length; i++)
             {
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepH]; j++)
+                {
+                        SetHPosition(smallsHL[i * smallForEachStep[indOfCurrentStepH] + j], step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * i + currentSmallStepH * (j + 1), smallsDepth);
+                }
+
                 if(step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1) > mainCamera.transform.position.y + mainCamera.orthographicSize)
                 {
                     somePosH = i;
                     break;
                 }
-                SetHPosition(bigsHL[i], step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetHPosition(bigsHL[i], step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
             }
             for (int i = 0; i < bigsHL.Length - somePosH; i++)
             {
-                SetHPosition(bigsHL[i + (int)somePosH], -1 * step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1));
+                SetHPosition(bigsHL[i + (int)somePosH], -1 * step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+                for(int j = 0; j < smallForEachStep[indOfCurrentStepH]; j++)
+                {
+                        SetHPosition(smallsHL[(i + (int)somePosH + 1) * smallForEachStep[indOfCurrentStepH] + j], -1 * step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) * i - currentSmallStepH * (j + 1), smallsDepth);
+                }
+            }
+        }
+
+        if(smallForEachStep[indOfCurrentStepH] < smallForEachStep.Max())
+        {
+            for(int k = bigsHL.Length * smallForEachStep[indOfCurrentStepH]; k < smallsHL.Length; k++)
+            {
+                SetHPosition(smallsHL[k], 0, mainCamera.transform.position.z - 1);
             }
         }
 
         SetWidth(bigsHL, (float)bigsWidthP / (float)mainCamera.pixelHeight * mainCamera.orthographicSize);
         SetWidth(bigsVL, (float)bigsWidthP / (float)mainCamera.pixelWidth * mainCamera.orthographicSize * mainCamera.aspect);
+
+        SetWidth(smallsHL, (float)smallsWidthP / (float)mainCamera.pixelHeight * mainCamera.orthographicSize);
+        SetWidth(smallsVL, (float)smallsWidthP / (float)mainCamera.pixelWidth * mainCamera.orthographicSize * mainCamera.aspect);
 
     }
 }
