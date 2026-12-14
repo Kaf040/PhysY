@@ -138,17 +138,17 @@ public class GridScript : MonoBehaviour
             bigsHL[i] = PrepareLine(bigsH[i]);
         }
 
-        smallsV = new GameObject[(targetBars + 1) * smallForEachStep.Max()];
-        smallsVL = new LineRenderer[(targetBars + 1) * smallForEachStep.Max()];
-        for (int i = 0; i < (targetBars + 1) * smallForEachStep.Max(); i++)
+        smallsV = new GameObject[(targetBars + 2) * smallForEachStep.Max()];
+        smallsVL = new LineRenderer[(targetBars + 2) * smallForEachStep.Max()];
+        for (int i = 0; i < (targetBars + 2) * smallForEachStep.Max(); i++)
         {
             smallsV[i] = Instantiate(small);
             smallsVL[i] = PrepareLine(smallsV[i]);
         }
 
-        smallsH = new GameObject[(targetBars + 1) * smallForEachStep.Max()];
-        smallsHL = new LineRenderer[(targetBars + 1) * smallForEachStep.Max()];
-        for (int i = 0; i < (targetBars + 1) * smallForEachStep.Max(); i++)
+        smallsH = new GameObject[(targetBars + 2) * smallForEachStep.Max()];
+        smallsHL = new LineRenderer[(targetBars + 2) * smallForEachStep.Max()];
+        for (int i = 0; i < (targetBars + 2) * smallForEachStep.Max(); i++)
         {
             smallsH[i] = Instantiate(small);
             smallsHL[i] = PrepareLine(smallsH[i]);
@@ -199,6 +199,11 @@ public class GridScript : MonoBehaviour
                         SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i + currentSmallStepV * (j + 1), smallsDepth);
                 }
             }
+
+            for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+            {
+                    SetVPosition(smallsVL[bigsVL.Length * smallForEachStep[indOfCurrentStepV] + j], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * bigsVL.Length + currentSmallStepV * (j + 1), smallsDepth);
+            }
         }
         else if(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect < 0)
         {
@@ -216,6 +221,11 @@ public class GridScript : MonoBehaviour
                 {
                         SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i - currentSmallStepV * (j + 1), smallsDepth);
                 }
+            }
+            
+            for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+            {
+                    SetVPosition(smallsVL[bigsVL.Length * smallForEachStep[indOfCurrentStepV] + j], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * bigsVL.Length - currentSmallStepV * (j + 1), smallsDepth);
             }
         }
         else
@@ -245,6 +255,10 @@ public class GridScript : MonoBehaviour
                 {
                         SetVPosition(smallsVL[(i + (int)somePosV + 1) * smallForEachStep[indOfCurrentStepV] + j], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i - currentSmallStepV * (j + 1), smallsDepth);
                 }
+            }
+            for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+            {
+                    SetVPosition(smallsVL[(bigsVL.Length + 1) * smallForEachStep[indOfCurrentStepV] + j], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (bigsVL.Length - somePosV) - currentSmallStepV * (j + 1), smallsDepth);
             }
         }
 
