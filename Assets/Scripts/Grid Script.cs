@@ -185,6 +185,8 @@ public class GridScript : MonoBehaviour
         float somePosV = 0;
         float somePosH = 0;
 
+
+        /*
         if(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect > 0)
         {
             // Camera on the right side of axis
@@ -269,6 +271,36 @@ public class GridScript : MonoBehaviour
                     SetVPosition(smallsVL[(bigsVL.Length + 1) * smallForEachStep[indOfCurrentStepV] + j], -1 * step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (bigsVL.Length - somePosV) - currentSmallStepV * (j + 1), smallsDepth);
             }
         }
+        */
+
+        while(somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) > mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect)
+        {
+            somePosV -= step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
+        }
+
+        while(somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) < mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect)
+        {
+            somePosV += step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop);
+        }
+
+        for (int i = 0; i < bigsVL.Length; i++)
+        {
+            SetVPosition(bigsVL[i], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1), bigsDepth);
+
+            for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+            {
+                    SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i + currentSmallStepV * (j + 1), smallsDepth);
+            }
+
+            textV[i].text = (somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1)).ToString();
+            textV[i].rectTransform.localPosition = new Vector3(( -mainCamera.transform.position.x  - currentSmallStepV / 2 + somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1)) * toPixelsV, Mathf.Clamp((-mainCamera.transform.position.y - currentSmallStepV / 2)* toPixelsV, mainCamera.pixelHeight * -0.4f, mainCamera.pixelHeight * 0.5f));
+        }
+
+        for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
+        {
+                SetVPosition(smallsVL[bigsVL.Length * smallForEachStep[indOfCurrentStepV] + j], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * bigsVL.Length + currentSmallStepV * (j + 1), smallsDepth);
+        }
+
 
         if(smallForEachStep[indOfCurrentStepV] < smallForEachStep.Max())
         {
