@@ -1,4 +1,5 @@
 using System.Linq;
+using TMPro;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -44,9 +45,14 @@ public class GridScript : MonoBehaviour
         [SerializeField] int loopSize = 10;
         [Tooltip("After what value steps repiat themself")]
         [SerializeField] int[] smallForEachStep = {5, 4, 5};
+    [Header("Text")]
+        TextMeshProUGUI textZ;
+        TextMeshProUGUI[] textV;
+        TextMeshProUGUI[] textH;
 
     [Header("Other staff")]
         Camera mainCamera;
+        [SerializeField] GameObject textTemplane;
 
 
     LineRenderer PrepareLine(GameObject inpAxis, int posCount = 2)
@@ -78,17 +84,6 @@ public class GridScript : MonoBehaviour
 
     int IndexOfClosestInArray(int[] arr, float tgt)
     {
-        // int minInd = 0;
-        // float minDiv = float.PositiveInfinity;
-        // for (int i = 0; i < arr.Length; i++)
-        // {
-        //     if(arr[i] >= tgt)
-        //     {
-        //         minInd = i;
-        //         minDiv = Mathf.Abs(arr[i] - tgt);
-        //     }
-        // }
-        // return minInd;
         for (int i = 0; i < arr.Length; i++)
         {
             if(arr[i] * targetBars >= tgt)
@@ -116,26 +111,32 @@ public class GridScript : MonoBehaviour
     void Start()
     {
         mainCamera = Camera.main;
+        Canvas mainCanvas = GameObject.Find("Canvas").GetComponent<Canvas>();
 
         axisH = Instantiate(axis, Vector3.zero, Quaternion.Euler(0, 0, 0));
         axisV = Instantiate(axis, Vector3.zero, Quaternion.Euler(0, 0, 0));
         axisHL = PrepareLine(axisH);
         axisVL = PrepareLine(axisV);
+        textZ = Instantiate(textTemplane, mainCanvas.transform).GetComponent<TextMeshProUGUI>();
 
         bigsV = new GameObject[targetBars];
         bigsVL = new LineRenderer[targetBars];
+        textV = new TextMeshProUGUI[targetBars];
         for (int i = 0; i < targetBars; i++)
         {
             bigsV[i] = Instantiate(big);
             bigsVL[i] = PrepareLine(bigsV[i]);
+            textV[i] = Instantiate(textTemplane, mainCanvas.transform).GetComponent<TextMeshProUGUI>();
         }
 
         bigsH = new GameObject[targetBars];
         bigsHL = new LineRenderer[targetBars];
+        textH = new TextMeshProUGUI[targetBars];
         for (int i = 0; i < targetBars; i++)
         {
             bigsH[i] = Instantiate(big);
             bigsHL[i] = PrepareLine(bigsH[i]);
+            textH[i] = Instantiate(textTemplane, mainCanvas.transform).GetComponent<TextMeshProUGUI>();
         }
 
         smallsV = new GameObject[(targetBars + 2) * smallForEachStep.Max()];
@@ -158,6 +159,9 @@ public class GridScript : MonoBehaviour
     
     void Update()
     {
+        float toPixelsV = mainCamera.pixelWidth / (mainCamera.orthographicSize * mainCamera.aspect * 2);
+        float toPixelsH = mainCamera.pixelHeight / (mainCamera.orthographicSize * 2);
+
         axisHL.SetPosition(0, new Vector3(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect, 0, axisDepth));
         axisHL.SetPosition(1, new Vector3(mainCamera.transform.position.x + mainCamera.orthographicSize * mainCamera.aspect, 0, axisDepth));
 
@@ -180,7 +184,6 @@ public class GridScript : MonoBehaviour
         float currentSmallStepH = step[indOfCurrentStepH] * Mathf.Pow(loopSize, loop) / (smallForEachStep[indOfCurrentStepH] + 1);
         float somePosV = 0;
         float somePosH = 0;
-        Debug.Log(indOfCurrentStepV);
 
         if(mainCamera.transform.position.x - mainCamera.orthographicSize * mainCamera.aspect > 0)
         {
@@ -198,6 +201,9 @@ public class GridScript : MonoBehaviour
                 {
                         SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i + currentSmallStepV * (j + 1), smallsDepth);
                 }
+
+                textV[i].text = (somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1)).ToString();
+                textV[i].rectTransform.localPosition = new Vector3(( -mainCamera.transform.position.x  - currentSmallStepV / 2 + somePosV + step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1)) * toPixelsV, Mathf.Clamp((-mainCamera.transform.position.y - currentSmallStepV / 2)* toPixelsV, mainCamera.pixelHeight * -0.4f, mainCamera.pixelHeight * 0.5f));
             }
 
             for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)
@@ -221,6 +227,8 @@ public class GridScript : MonoBehaviour
                 {
                         SetVPosition(smallsVL[i * smallForEachStep[indOfCurrentStepV] + j], somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * i - currentSmallStepV * (j + 1), smallsDepth);
                 }
+                textV[i].text = (somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1)).ToString();
+                textV[i].rectTransform.localPosition = new Vector3(( -mainCamera.transform.position.x  - currentSmallStepV / 2 + somePosV - step[indOfCurrentStepV] * Mathf.Pow(loopSize, loop) * (i + 1)) * toPixelsV, Mathf.Clamp((-mainCamera.transform.position.y - currentSmallStepV / 2)* toPixelsV, mainCamera.pixelHeight * -0.4f, mainCamera.pixelHeight * 0.5f));
             }
             
             for(int j = 0; j < smallForEachStep[indOfCurrentStepV]; j++)

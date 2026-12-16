@@ -57,3 +57,4 @@ MonoBehaviour:
   step: 02000000050000000a000000
   loopSize: 10
   smallForEachStep: 040000000500000005000000
+  textTemplane: {fileID: 8339573924303246485, guid: b834b998915cbea1caf23303e90ad58b, type: 3}
